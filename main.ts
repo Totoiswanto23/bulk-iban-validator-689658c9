@@ -103,7 +103,7 @@ const X = 88; // 'X'
 // the checksum values of the first four characters; cc0/cc1 are the
 // upper-cased first two letters as byte codes. rem is the running mod-97
 // accumulator over characters 5..end (kept unreduced while it is safely
-// below 2^53, reduced only when it grows past 1e13).
+// below 2^53, reduced only when it grows past 9e13).
 let pos = 0;
 let cc0 = X;
 let cc1 = X;
@@ -154,9 +154,12 @@ while (i < n && !done) {
         else i = nl;
         resetLine();
       } else {
-        // Letters expand to two decimal digits, digits to one.
+        // Letters expand to two decimal digits, digits to one. Before
+        // this step rem <= 9e13, so afterwards rem <= 9e13 * 100 + 35,
+        // still below 2^53 and therefore exact; reducing only past 9e13
+        // keeps the costly modulo rare without losing precision.
         rem = v < 10 ? rem * 10 + v : rem * 100 + v;
-        if (rem > 1e13) rem %= 97;
+        if (rem > 9e13) rem %= 97;
         pos++;
       }
     } else if (pos < 2) {
